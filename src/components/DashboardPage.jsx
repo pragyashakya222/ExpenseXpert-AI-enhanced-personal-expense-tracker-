@@ -104,7 +104,6 @@ export default function DashboardPage({ transactions, budgets, onAdd }) {
 
       {alerts.map((a, i) => (
         <div key={i} className={`alert ${a.over ? "error" : "warn"}`}>
-          <span className="alert-icon">{a.over ? "🔴" : "⚠️"}</span>
           <span className="alert-text">
             {a.over ? "Overspent" : "Near limit"} on <strong>{a.cat.label}</strong> — {fmt(a.spent)} of {fmt(a.limit)} budget used
           </span>
@@ -171,7 +170,14 @@ export default function DashboardPage({ transactions, budgets, onAdd }) {
                 const cat = getCat(t.category);
                 return (
                   <div className="txn-item" key={t.id}>
-                    <div className="txn-icon" style={{ background: cat.color + "22" }}>{cat.emoji}</div>
+                    {/* <div className="txn-icon" style={{ background: cat.color + "22" }}>{cat.emoji}</div> */}
+                    <div className="txn-icon" style={{ background: cat.color + "22" }}>
+                        {cat.icon
+                          ? <img src={cat.icon} alt={cat.label} width={18} height={18} />
+                          : cat.emoji
+                        }
+                    </div>
+
                     <div className="txn-details">
                       <div className="txn-name">{t.note || cat.label}</div>
                       <div className="txn-cat">{cat.label} · {t.date}</div>

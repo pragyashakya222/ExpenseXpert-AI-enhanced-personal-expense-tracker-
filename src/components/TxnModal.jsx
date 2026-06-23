@@ -12,6 +12,30 @@ export default function TxnModal({ txn, onSave, onClose }) {
 
   const upd = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
+
+
+  const suggestCategory = async (note) => {
+  if (!note) return;
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/categorize/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description: note }),
+    });
+    const data = await res.json();
+    if (data.category) {
+      upd("category", data.category.toLowerCase());
+    }
+  } catch (err) {
+    console.error("Categorization failed:", err);
+  }
+};
+
+
+
+
+
+
   const handleSubmit = () => {
     if (!form.amount || isNaN(form.amount) || +form.amount <= 0) return;
     onSave({ ...form, amount: +form.amount, id: form.id || genId() });
@@ -66,7 +90,7 @@ export default function TxnModal({ txn, onSave, onClose }) {
           <label className="form-label">Category</label>
           <select className="form-select" value={form.category} onChange={e => upd("category", e.target.value)}>
             {CATEGORIES.map(c => (
-              <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>
+              <option key={c.id} value={c.id}> {c.label}</option>
             ))}
           </select>
         </div>
@@ -78,6 +102,7 @@ export default function TxnModal({ txn, onSave, onClose }) {
             placeholder="Description…"
             value={form.note}
             onChange={e => upd("note", e.target.value)}
+            onBlur={e => suggestCategory(e.target.value)}
           />
         </div>
 

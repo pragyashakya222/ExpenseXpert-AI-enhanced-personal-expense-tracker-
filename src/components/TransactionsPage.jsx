@@ -63,7 +63,7 @@ export default function TransactionsPage({ transactions, onAdd, onEdit, onDelete
           onChange={e => setCatFilter(e.target.value)}
         >
           <option value="all">All Categories</option>
-          {CATS_USED.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
+          {CATS_USED.map(c => <option key={c.id} value={c.id}> {c.label}</option>)}
         </select>
         <select
           className="form-select"
@@ -102,9 +102,13 @@ export default function TransactionsPage({ transactions, onAdd, onEdit, onDelete
                     <tr key={t.id}>
                       <td>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <div style={{ width: 32, height: 32, borderRadius: 8, background: cat.color + "22", display: "grid", placeItems: "center", fontSize: ".9rem", flexShrink: 0 }}>
-                            {cat.emoji}
+                          {/* <div style={{ width: 32, height: 32, borderRadius: 8, background: cat.color + "22", display: "grid", placeItems: "center", fontSize: ".9rem", flexShrink: 0 }}>
+                            <img src={cat.icon} alt={cat.label} width={18} height={18} />
+                          </div> */}
+                          <div className="txn-icon" style={{ background: cat.color + "22" }}>
+                            <img src={cat.icon} alt={cat.label} width={18} height={18} />
                           </div>
+
                           <span style={{ fontWeight: 500 }}>{t.note || cat.label}</span>
                         </div>
                       </td>

@@ -3,9 +3,12 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
-  GoogleAuthProvider
+  GoogleAuthProvider,
+  signInWithPopup,
 } from "firebase/auth";
 import { auth } from "../firebase";
+import logo from "../logo.png";
+import introBg from "../../intropage.png";  
 
 export default function Auth() {
   const [tab, setTab] = useState("login");
@@ -67,36 +70,34 @@ export default function Auth() {
   }
 };
 
-
-
-
-
   return (
     <div className="auth-root">
-      <div className="auth-panel">
+      <div className="auth-panel" style={{ backgroundImage: `url(${introBg})` }}>
         <div>
           <div className="auth-panel-logo">
-            <div className="auth-panel-logo-icon">
+            {/* <div className="auth-panel-logo-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
               </svg>
-            </div>
+            </div> */}
+            <img src={logo} alt="ExpenseXpert" style={{ width: 36, height: 36, borderRadius: 10 }} />
+
             <div>
-              <div className="auth-panel-brand">ExpenseXpert</div>
+              <div className="auth-panel-brand"><strong>ExpenseXpert</strong></div>
               <div className="auth-panel-tagline">Smart money tracking</div>
             </div>
           </div>
         </div>
         <div>
           <div className="auth-panel-quote">
-            Master your finances.<br />
-            <strong>Track every rupee</strong> that matters.
+            Spend Smart.<br />
+            <strong>Track every rupee that matters.</strong> 
           </div>
         </div>
         <div className="auth-panel-stats">
-          <div><div className="auth-stat-label">Users</div><div className="auth-stat-value">12K+</div></div>
-          <div><div className="auth-stat-label">Tracked</div><div className="auth-stat-value">₹4.2Cr</div></div>
-          <div><div className="auth-stat-label">Saved</div><div className="auth-stat-value">₹80L</div></div>
+          <div><div className="auth-stat-label">Expenses</div><div className="auth-stat-value">Track daily spending</div></div>
+          <div><div className="auth-stat-label">Budgets</div><div className="auth-stat-value">Plan monthly goals</div></div>
+          <div><div className="auth-stat-label">Reports</div><div className="auth-stat-value">Visualize trends</div></div>
         </div>
       </div>
 
@@ -140,13 +141,6 @@ export default function Auth() {
           </button>
 
 
-
-
-
-
-
-
-
           <div className="auth-divider">or continue with</div>
 
 <button
@@ -160,13 +154,9 @@ export default function Auth() {
     <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 18.9 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
     <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.4 35.6 26.8 36 24 36c-5.2 0-9.6-2.9-11.3-7.1l-6.5 5C9.6 39.6 16.3 44 24 44z"/>
     <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.9 2.4-2.5 4.4-4.6 5.8l6.2 5.2C41 35.2 44 30 44 24c0-1.3-.1-2.7-.4-4z"/>
-  </svg>
+      </svg>
   Continue with Google
-</button>
-
-
-
-
+          </button>
         </form>
       </div>
     </div>

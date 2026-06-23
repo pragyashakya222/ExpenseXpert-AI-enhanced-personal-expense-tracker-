@@ -9,11 +9,16 @@ import DashboardPage from "./DashboardPage";
 import TransactionsPage from "./TransactionsPage";
 import AnalyticsPage from "./AnalyticsPage";
 import BudgetsPage from "./BudgetsPage";
+import ProfileModal from "./ProfileModal";
+
 
 export default function Dashboard({ user, onLogout, page, setPage }) {
   const [transactions, setTransactions] = useState([]);
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showProfile, setShowProfile] = useState(false);
+
+  const [currency, setCurrency] = useState(localStorage.getItem("pref_currency") || "Rs");
 
   const uid = auth.currentUser?.uid;
 
@@ -39,6 +44,41 @@ export default function Dashboard({ user, onLogout, page, setPage }) {
     });
     return () => unsub();
   }, [uid]);
+
+
+
+  const [aiInsights, setAiInsights] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+
+const getAIInsights = async () => {
+  setAiLoading(true);
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/predict/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transactions }),
+    });
+    const data = await res.json();
+    setAiInsights(data);
+  } catch (err) {
+    console.error("AI request failed:", err);
+  } finally {
+    setAiLoading(false);
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   // --- Transaction CRUD ---
   const addTxn = async (t) => {
@@ -79,18 +119,34 @@ export default function Dashboard({ user, onLogout, page, setPage }) {
   }
 
   const pages = {
-    dashboard:    <DashboardPage transactions={transactions} budgets={budgets} onAdd={addTxn} />,
-    transactions: <TransactionsPage transactions={transactions} onAdd={addTxn} onEdit={editTxn} onDelete={deleteTxn} />,
-    analytics:    <AnalyticsPage transactions={transactions} />,
-    budgets:      <BudgetsPage transactions={transactions} budgets={budgets} onAddBudget={addBudget} onEditBudget={editBudget} onDeleteBudget={deleteBudget} />,
+    dashboard:    <DashboardPage transactions={transactions} budgets={budgets} onAdd={addTxn} currency={currency} />,
+    transactions: <TransactionsPage transactions={transactions} onAdd={addTxn} onEdit={editTxn} onDelete={deleteTxn} currency={currency} />,
+    analytics:    <AnalyticsPage transactions={transactions}  currency={currency} />,
+    budgets:      <BudgetsPage transactions={transactions} budgets={budgets} onAddBudget={addBudget} onEditBudget={editBudget} onDeleteBudget={deleteBudget} currency={currency}  />,
   };
 
   return (
     <div className="layout">
-      <Sidebar user={user} page={page} setPage={setPage} onLogout={onLogout} />
+      <Sidebar user={user} page={page} setPage={setPage} onLogout={onLogout}  onProfileOpen={()=>setShowProfile(true)}/>
       <main className="main">
         {pages[page] || pages.dashboard}
+        <button onClick={getAIInsights} disabled={aiLoading}>
+        {aiLoading ? "Analyzing..." : "Get AI insights"}
+        </button>
+    
+      {aiInsights && (
+      <pre>{JSON.stringify(aiInsights, null, 2)}</pre>
+      )}
       </main>
+
+      {showProfile && (
+        <ProfileModal
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onLogout={onLogout}
+        />
+)}
+      
     </div>
   );
 }

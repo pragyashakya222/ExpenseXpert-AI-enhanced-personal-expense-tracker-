@@ -1,3 +1,4 @@
+import logo from "../logo.png";
 const Icon = ({ d, size = 17 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     {Array.isArray(d) ? d.map((p, i) => <path key={i} d={p} />) : <path d={d} />}
@@ -11,17 +12,27 @@ const NAV = [
   { id: "budgets",     label: "Budgets",      d: "M12 2a10 10 0 100 20 10 10 0 000-20zm0 5v7l4 2" },
 ];
 
-export default function Sidebar({ user, page, setPage, onLogout }) {
-  const initials = user.displayName || user.email.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+export default function Sidebar({ user, page, setPage, onLogout, onProfileOpen }) {
+  // const initials = user.displayName || user.email.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  if (!user) return null; 
+  const initials = user.displayName
+    ? user.displayName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
+    : (user.email ? user.email[0].toUpperCase() : "?");
+    
+
 
   return (
     <nav className="sidebar">
       <div className="sidebar-logo">
-        <div className="sidebar-logo-icon">
+        {/* <div className="sidebar-logo-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
           </svg>
-        </div>
+
+        </div> */}
+
+        <img src={logo} alt="ExpenseXpert" style={{ width: 36, height: 36, borderRadius: 10 }} />
+
         <div>
           <div className="sidebar-logo-text">ExpenseXpert</div>
           <div style={{ fontSize: ".68rem", color: "var(--text-3)" }}>Personal Finance</div>
@@ -36,10 +47,14 @@ export default function Sidebar({ user, page, setPage, onLogout }) {
         </button>
       ))}
 
-      <div className="sidebar-user">
+      <div className="sidebar-user" onClick={onProfileOpen} style={{ cursor: "pointer" }} >
         <div className="sidebar-avatar">{initials}</div>
         <div>
-          <div className="sidebar-name">{user.displayName || user.email}</div>
+          {/* <div className="sidebar-name">{user.displayName || user.email}</div> */}
+          <div className="sidebar-name" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100px" }}>
+            {user.displayName || user.email}
+          </div>
+
           <div className="sidebar-email">{user.email}</div>
         </div>
         <button className="logout-btn" onClick={onLogout} title="Logout">

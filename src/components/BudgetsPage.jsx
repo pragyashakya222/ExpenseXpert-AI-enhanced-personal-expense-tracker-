@@ -72,7 +72,7 @@ export default function BudgetsPage({ transactions, budgets, onAddBudget, onEdit
         const over = spent >= b.limit;
         return (
           <div key={b.id} className={`alert ${over ? "error" : "warn"}`} style={{ marginBottom: 8 }}>
-            <span>{over ? "🔴" : "⚠️"}</span>
+            <span>{over ? "" : ""}</span>
             <span className="alert-text">
               <strong>{cat.emoji} {cat.label}</strong>: {over ? `Overspent by ${fmt(spent - b.limit)}` : `${Math.round((spent / b.limit) * 100)}% used — ${fmt(b.limit - spent)} remaining`}
             </span>

@@ -47,6 +47,128 @@ body {
 .mono { font-family: 'DM Mono', monospace; }
 .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
 
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: #1a1917;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  /* Fades out after a short hold — animation fills forwards so it stays gone */
+  animation: splashFadeOut 0.7s cubic-bezier(.4,0,.2,1) 5s forwards;
+}
+ 
+@keyframes splashFadeOut {
+  to { opacity: 0; pointer-events: none; }
+}
+ 
+.splash-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+ 
+/* Icon pops in with a bounce */
+.splash-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  animation: iconPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+}
+ 
+@keyframes iconPop {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+ 
+/* Brand name slides up after icon */
+.splash-brand {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  animation: slideUp 0.5s cubic-bezier(.4,0,.2,1) 0.5s both;
+}
+ 
+/* Tagline fades in last */
+.splash-tagline {
+  color: #a09e99;
+  font-size: 0.85rem;
+  animation: fadeIn 0.5s ease 0.8s both;
+}
+ 
+/*
+   AUTH PAGE ENTRANCE ANIMATIONS
+   Each section staggers in after the splash
+/* Base state — all animated elements start hidden */
+.auth-anim {
+  opacity: 0;
+  transform: translateY(20px);
+}
+ 
+/* The delays are relative to when Auth mounts (after splash ~2.2s total).
+   Since App.jsx waits for splashDone before rendering Auth, these
+   delays start from 0 — they run immediately on mount. */
+.auth-anim--1 { animation: authIn 0.55s cubic-bezier(.4,0,.2,1) 0.05s forwards; }
+.auth-anim--2 { animation: authIn 0.55s cubic-bezier(.4,0,.2,1) 0.2s  forwards; }
+.auth-anim--3 { animation: authIn 0.55s cubic-bezier(.4,0,.2,1) 0.35s forwards; }
+.auth-anim--4 { animation: authIn 0.6s  cubic-bezier(.4,0,.2,1) 0.15s forwards; }
+ 
+@keyframes authIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+/* Sign-up name field: slide in when it appears */
+.field--appear {
+  animation: fieldAppear 0.3s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes fieldAppear {
+  from { opacity: 0; transform: translateY(-8px); max-height: 0; }
+  to   { opacity: 1; transform: translateY(0);    max-height: 80px; }
+}
+ 
+/* Error message shake + fade in */
+.auth-error {
+  color: var(--red);
+  font-size: .8rem;
+  margin-bottom: 14px;
+  background: var(--red-light);
+  padding: 10px 12px;
+  border-radius: 8px;
+  animation: errorShake 0.4s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes errorShake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+ 
+/* ── Respect reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen,
+  .splash-icon,
+  .splash-brand,
+  .splash-tagline,
+  .auth-anim,
+  .field--appear,
+  .auth-error {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
+
+
 /* ── Auth Page ── */
 .auth-root {
   min-height: 100vh;
@@ -57,40 +179,55 @@ body {
 @media(max-width:720px){ .auth-root { grid-template-columns: 1fr; } .auth-panel { display:none; } }
 
 .auth-panel {
-  background: var(--text);
+  /* background-image: url("/intropage.png"); */
+   background: var(--text);
   padding: 60px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  overflow: hidden;
+  overflow: hidden; 
+  background-size: cover;
+  background-position: center;
+  position: relative;
 }
 .auth-panel::before {
   content: '';
   position: absolute;
-  top: -80px; right: -80px;
+   top: -80px; right: -80px;
   width: 320px; height: 320px;
   border-radius: 50%;
-  background: radial-gradient(circle, #2d6a4f33 0%, transparent 70%);
+  background: radial-gradient(circle, #2d6a4f33 0%, transparent 70%); 
+  /* inset: 0; */
+  /* background: rgba(183, 62, 62, 0.55); */
+  z-index: 0;
 }
-.auth-panel-logo { display:flex; align-items:center; gap:10px; }
+
+.auth-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.auth-panel-logo { display:flex; align-items:center; gap:10px; justify-content: center;}
 .auth-panel-logo-icon {
   width:36px; height:36px; border-radius:10px;
   background: var(--accent); display:grid; place-items:center;
 }
-.auth-panel-brand { color:#fff; font-size:1.15rem; font-weight:600; letter-spacing:-.02em; }
-.auth-panel-tagline { color:#a09e99; font-size:.85rem; margin-top:2px; }
+.auth-panel-brand { color: #e8e6df;
+  font-size: 1.5rem;
+  font-weight: 300; letter-spacing:-.02em; text-align: center; }
+.auth-panel-tagline { color: #ebc9ed; font-size:.80rem;margin-top:2px; text-align: center;}
 .auth-panel-quote {
-  color: #e8e6df;
+  color: #e4e1d6;
   font-size: 1.5rem;
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: -.02em;
+  text-align: center;
 }
-.auth-panel-quote strong { color:#fff; font-weight:500; }
-.auth-panel-stats { display:flex; gap:32px; }
-.auth-stat-label { color: #6b6860; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
-.auth-stat-value { color:#fff; font-size:1.4rem; font-weight:600; }
+.auth-panel-quote strong {color:#dccece; font-weight:500;text-align: center; }
+.auth-panel-stats { display:flex; gap:32px;  }
+.auth-stat-label { color: #ebc9ed; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+.auth-stat-value { color:#fff; font-size:1.2rem; font-weight:600; }
 
 .auth-form-wrap {
   display: flex;
@@ -252,6 +389,19 @@ body {
   width:38px; height:38px; border-radius:10px;
   display:grid; place-items:center; flex-shrink:0; font-size:1rem;
 }
+
+.txn-icon img {
+  width: 20px;
+  height: 20px;
+  filter: invert(0.3);  /* light mode — dark grey */
+}
+
+body[data-theme="dark"] .txn-icon img {
+  filter: invert(1) opacity(0.8);  /* dark mode — white */
+}
+
+
+
 .txn-details { flex:1; min-width:0; }
 .txn-name { font-size:.875rem; font-weight:500; }
 .txn-cat { font-size:.75rem; color:var(--text-3); }
@@ -277,8 +427,8 @@ body {
   border-radius:var(--radius-sm); margin-bottom:8px;
   border:1.5px solid;
 }
-.alert.warn { background:var(--yellow-light); border-color:#e9c46a55; color:#7a5c10; }
-.alert.error { background:var(--red-light); border-color:#e6394633; color:#9b1a24; }
+.alert.warn { background:var(--yellow-light); border-color:#c6b17855; color:#cfa335; }
+.alert.error { background:var(--red-light); border-color:#974e5233; color:#e24e5a; }
 .alert-icon { flex-shrink:0; }
 .alert-text { font-size:.82rem; font-weight:500; }
 
@@ -451,12 +601,6 @@ body {
 @keyframes pageIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 
 
-
-
-
-
-
-
 .btn-google {
   width: 100%;
   display: flex;
@@ -505,3 +649,49 @@ body {
 
 .auth-divider::before { left: 0; }
 .auth-divider::after  { right: 0; }
+
+
+
+
+body[data-theme="dark"] {
+  --bg: #0d0124;
+  --surface: #010b29;
+  --surface-2: #01192d;
+  --border: #326374;
+
+  --text: oklch(54.018% 0.05109 262.842);
+  --text-2: #e3eaf2;
+  --text-3: #f0f2f5;
+
+  --accent: #346daf;
+  --accent-light: #143a55;
+
+  --accent-2: #a1c6f1;
+  --accent-2-light: #0a1628;
+
+  --blue: #cccfd3;
+  --blue-light: #102039;
+
+  --red: #f9617d;
+  --red-light: #2d0a14;
+
+  --yellow: #cccfd3;
+  --yellow-light: #102039;
+
+  --shadow: 0 1px 4px rgba(14, 14, 14, 0.9), 0 4px 16px rgba(0,10,30,.8);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.9), 0 0 40px rgba(96,165,250,.03);
+}
+
+/* Keep auth page always light */
+body[data-theme="dark"] .auth-root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f0efe9;
+  --border: #e8e6df;
+  --text: #1a1917;
+  --text-2: #6b6860;
+  --text-3: #a09e99;
+  --accent: #2d6a4f;
+  --accent-light: #e8f5ef;
+}
+

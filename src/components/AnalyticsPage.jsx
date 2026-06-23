@@ -48,7 +48,7 @@ export default function AnalyticsPage({ transactions }) {
         <div className="stat-card blue">
           <div className="stat-label">Savings Rate</div>
           <div className="stat-value" style={{ color: savingsRate >= 20 ? "var(--accent)" : savingsRate >= 10 ? "#e9c46a" : "var(--red)" }}>{savingsRate}%</div>
-          <div className="stat-change">{savingsRate >= 20 ? "🎉 Great!" : savingsRate >= 10 ? "📈 Good" : "⚠️ Low"}</div>
+          <div className="stat-change">{savingsRate >= 20 ? " Great!" : savingsRate >= 10 ? "Good" : "Low"}</div>
         </div>
         <div className="stat-card green">
           <div className="stat-label">Avg Monthly Expense</div>
@@ -57,7 +57,18 @@ export default function AnalyticsPage({ transactions }) {
         </div>
         <div className="stat-card red">
           <div className="stat-label">Top Category</div>
-          <div className="stat-value" style={{ fontSize: "1.2rem" }}>{catData[0] ? `${catData[0].emoji} ${catData[0].label}` : "—"}</div>
+          {/* <div className="stat-value" style={{ fontSize: "1.2rem" }}>{catData[0] ? `${catData[0].emoji} ${catData[0].label}` : "—"}</div> */}
+          <div className="stat-value" style={{ fontSize: "1.2rem", display: "flex", alignItems: "center", gap: 6 }}>
+            {catData[0] ? (
+              <>
+                {catData[0].icon
+                  ? <img src={catData[0].icon} alt={catData[0].label} width={18} height={18} style={{ filter: "invert(0.3)" }} />
+                  : catData[0].emoji
+                }
+                {catData[0].label}
+              </>
+            ) : "—"}
+          </div>
           <div className="stat-change">{catData[0] ? fmt(catData[0].total) : "No data"}</div>
         </div>
         <div className="stat-card yellow">
@@ -145,7 +156,15 @@ export default function AnalyticsPage({ transactions }) {
           ) : catData.map((c, i) => (
             <div key={i} className="budget-item">
               <div className="budget-header">
-                <span className="budget-cat">{c.emoji} {c.label}</span>
+                {/* <span className="budget-cat">{c.emoji} {c.label}</span> */}
+                <span className="budget-cat">
+                  {c.icon
+                     ? <img src={c.icon} alt={c.label} width={14} height={14} style={{ verticalAlign: "middle", marginRight: 4, filter: "invert(0.3)" }} />
+                     : c.emoji
+                  }
+                  {c.label}
+                </span>
+
                 <span className="budget-vals">{fmt(c.total)}</span>
               </div>
               <div className="budget-bar">
@@ -165,8 +184,14 @@ export default function AnalyticsPage({ transactions }) {
                 const cat = getCat(t.category);
                 return (
                   <div className="txn-item" key={t.id}>
-                    <div style={{ width: 28, height: 28, borderRadius: 6, background: cat.color + "22", display: "grid", placeItems: "center", fontSize: ".85rem", flexShrink: 0 }}>
+                    {/* <div style={{ width: 28, height: 28, borderRadius: 6, background: cat.color + "22", display: "grid", placeItems: "center", fontSize: ".85rem", flexShrink: 0 }}>
                       {cat.emoji}
+                    </div> */}
+                    <div className="txn-icon" style={{ background: cat.color + "22", width: 28, height: 28, borderRadius: 6 }}>
+                      {cat.icon
+                        ? <img src={cat.icon} alt={cat.label} width={16} height={16} />
+                        : cat.emoji
+                      }
                     </div>
                     <div className="txn-details">
                       <div className="txn-name" style={{ fontSize: ".82rem" }}>{t.note || cat.label}</div>
