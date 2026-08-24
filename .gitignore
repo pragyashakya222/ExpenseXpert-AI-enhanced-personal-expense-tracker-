@@ -2,6 +2,7 @@
 node_modules
 
 # Environment variables (SECRET) 
+node_modules/
 .env
 .env.local
 .env.*
