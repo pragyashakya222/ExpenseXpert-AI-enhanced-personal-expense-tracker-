@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { CATEGORIES, genId } from "../data";
+import { categoriesFor, genId } from "../data";
 
 const today = () => new Date().toISOString().split("T")[0];
 
+
 export default function TxnModal({ txn, onSave, onClose }) {
   const isEdit = !!txn;
+  const [catLoading, setCatLoading] = useState(false);
   const [form, setForm] = useState(
     txn ? { ...txn } :
     { type: "expense", amount: "", category: "food", note: "", date: today() }
@@ -12,10 +14,19 @@ export default function TxnModal({ txn, onSave, onClose }) {
 
   const upd = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
+  const availableCategories = categoriesFor(form.type);
 
+  const changeType = (type) => {
+    setForm(f => {
+      const validForNewType = categoriesFor(type);
+      const stillValid = validForNewType.some(c => c.id === f.category);
+      return { ...f, type, category: stillValid ? f.category : validForNewType[0]?.id ?? f.category };
+    });
+  };
 
   const suggestCategory = async (note) => {
   if (!note) return;
+  setCatLoading(true);  
   try {
     const res = await fetch("http://127.0.0.1:8000/api/categorize/", {
       method: "POST",
@@ -28,13 +39,10 @@ export default function TxnModal({ txn, onSave, onClose }) {
     }
   } catch (err) {
     console.error("Categorization failed:", err);
+  } finally {
+    setCatLoading(false);  
   }
 };
-
-
-
-
-
 
   const handleSubmit = () => {
     if (!form.amount || isNaN(form.amount) || +form.amount <= 0) return;
@@ -57,10 +65,10 @@ export default function TxnModal({ txn, onSave, onClose }) {
         <div className="form-group">
           <label className="form-label">Type</label>
           <div className="type-toggle">
-            <button type="button" className={`type-btn income ${form.type === "income" ? "active" : ""}`} onClick={() => upd("type", "income")}>
+            <button type="button" className={`type-btn income ${form.type === "income" ? "active" : ""}`} onClick={() => changeType("income")}>
               ↑ Income
             </button>
-            <button type="button" className={`type-btn expense ${form.type === "expense" ? "active" : ""}`} onClick={() => upd("type", "expense")}>
+            <button type="button" className={`type-btn expense ${form.type === "expense" ? "active" : ""}`} onClick={() => changeType("expense")}>
               ↓ Expense
             </button>
           </div>
@@ -87,9 +95,9 @@ export default function TxnModal({ txn, onSave, onClose }) {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Category</label>
+          <label className="form-label">Category {catLoading && <span style={{ color: "var(--text-2)", fontSize: ".75rem" }}>— suggesting…</span>}</label>
           <select className="form-select" value={form.category} onChange={e => upd("category", e.target.value)}>
-            {CATEGORIES.map(c => (
+            {availableCategories.map(c => (
               <option key={c.id} value={c.id}> {c.label}</option>
             ))}
           </select>

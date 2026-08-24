@@ -20,11 +20,19 @@ export default function App() {
     // Firebase auto-detects if user is already logged in
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser || null);
+       //Only allow verified email users (Google users are always verified)
+      if (firebaseUser && firebaseUser.emailVerified) {
+        setUser(firebaseUser);
+      } else {
+        // Unverified or not logged in — sign them out silently and treat as logged out
+        if (firebaseUser && !firebaseUser.emailVerified) {
+          signOut(auth);
+        }
+        setUser(null);
+      }
     });
     return () => unsub(); // cleanup listener on unmount
   }, []);
-
-
 
     // Splash timer: hide splash after 2.2s
   useEffect(() => {
@@ -32,6 +40,8 @@ export default function App() {
     return () => clearTimeout(t);
   }, []);
 
+
+  //When user logs in, loads their saved theme & currency from Firestore and applies it.
 useEffect(() => {
   const loadPrefs = async () => {
     if (!user) {
@@ -67,8 +77,11 @@ useEffect(() => {
     return <SplashScreen done={false} />;
   }
 
+
+  //if user is not logged in, show the auth page. 
   if (!user) return <Auth />;
  
+  //if user is logged in, show dashboard directly. 
   return (
     <div className="app">
       <Dashboard user={user} onLogout={handleLogout} page={page} setPage={setPage} />
@@ -81,17 +94,9 @@ function SplashScreen({ done }) {
   return (
     <div className={`splash-screen${done ? " splash-screen--out" : ""}`}>
       <div className="splash-logo">
-        {/* <div className="splash-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-        </div> */}
         <div className="splash-icon">
             <img src={logo} alt="ExpenseXpert" style={{ width: 60, height: 60, borderRadius: 14 }} />
         </div>
-
         <div className="splash-brand">ExpenseXpert</div>
         <div className="splash-tagline">Smart money tracking</div>
       </div>
@@ -101,20 +106,5 @@ function SplashScreen({ done }) {
 
 
 
-  // Still checking auth state
-  // if (user === undefined) {
-  //   return (
-  //     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
-  //       <p style={{ color: "var(--text-muted)" }}>Loading...</p>
-  //     </div>
-  //   );
-  // }
-
-  // if (!user) return <Auth />;
-
-  // return (
-  //   <div className="app">
-  //     <Dashboard user={user} onLogout={handleLogout} page={page} setPage={setPage} />
-  //   </div>
-  // );
+ 
 

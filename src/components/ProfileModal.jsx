@@ -14,6 +14,7 @@ export default function ProfileModal({ user, onClose, onLogout }) {
   const [name, setName] = useState(user.displayName || "");
   const [status, setStatus] = useState({ msg: "", type: "" });
   const [loading, setLoading] = useState(false);
+  const [resetSent, setResetSent] = useState(false); // track if reset email was sent
 
   // Preferences
   const [currency, setCurrency] = useState(localStorage.getItem("pref_currency") || "Rs");
@@ -32,9 +33,6 @@ export default function ProfileModal({ user, onClose, onLogout }) {
     };
     load();
   }, []);
-
-
-
 
 
 
@@ -64,11 +62,17 @@ export default function ProfileModal({ user, onClose, onLogout }) {
 
   const handleResetPassword = async () => {
     setLoading(true);
+    setResetSent(false);
     try {
       await sendPasswordResetEmail(auth, user.email);
+      setResetSent(true); // show persistent confirmation in the UI
       flash(`Reset link sent to ${user.email}`);
-    } catch {
-      flash("Failed to send reset email.", "error");
+    } catch (err){
+      const messages = {
+        "auth/too-many-requests": "Too many requests. Please wait before trying again.",
+        "auth/user-not-found":    "No account found with this email.",
+      };
+      flash(messages[err.code] || "Failed to send reset email. Please try again.", "error");
     } finally {
       setLoading(false);
     }
@@ -251,13 +255,35 @@ export default function ProfileModal({ user, onClose, onLogout }) {
                   <div style={{ fontSize: ".875rem", color: "var(--text-2)", lineHeight: 1.6 }}>
                     We'll send a password reset link to <strong>{user.email}</strong>. Click the link in the email to set a new password.
                   </div>
+                   {/*Show this after email is sent */}
+                  {resetSent && (
+                    <div style={{
+                      background: "var(--accent-light)", border: "1.5px solid #2d6a4f33",
+                      borderRadius: "var(--radius-sm)", padding: "12px 14px",
+                      fontSize: ".82rem", color: "var(--accent)", lineHeight: 1.5
+                    }}>
+                      ✓ Email sent to <strong>{user.email}</strong>. Check your inbox and spam folder. The link expires in 1 hour.
+                    </div>
+                  )}
                   <button
                     className="btn-submit"
                     onClick={handleResetPassword}
-                    disabled={loading}
+                    disabled={loading || resetSent}
                   >
                     {loading ? "Sending…" : "Send reset email"}
                   </button>
+                  {resetSent && (
+                    <button
+                      style={{
+                        background: "none", border: "none", color: "var(--text-3)",
+                        fontSize: ".78rem", cursor: "pointer", textDecoration: "underline",
+                        fontFamily: "inherit", padding: 0
+                      }}
+                      onClick={() => setResetSent(false)}
+                    >
+                      Resend email
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -296,7 +322,7 @@ export default function ProfileModal({ user, onClose, onLogout }) {
                   ))}
                 </div>
                 <div style={{ fontSize: ".72rem", color: "var(--text-3)", marginTop: 6 }}>
-                  Dark mode coming soon — preference saved for when it launches.
+                  Dark mode — preference saved for when it launches.
                 </div>
               </div>
               <button

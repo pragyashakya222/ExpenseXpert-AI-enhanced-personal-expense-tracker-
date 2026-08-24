@@ -6,7 +6,18 @@ export default function BudgetsPage({ transactions, budgets, onAddBudget, onEdit
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ category: "food", limit: "" });
 
-  const catSpend = (cat) => transactions.filter(t => t.type === "expense" && t.category === cat).reduce((s, t) => s + t.amount, 0);
+  // const catSpend = (cat) => transactions.filter(t => t.type === "expense" && t.category === cat).reduce((s, t) => s + t.amount, 0);
+  const catSpend = (cat) => {
+  const now = new Date();
+  return transactions
+    .filter(t =>
+      t.type === "expense" &&
+      t.category === cat &&
+      new Date(t.date).getMonth() === now.getMonth() &&
+      new Date(t.date).getFullYear() === now.getFullYear()
+    )
+    .reduce((s, t) => s + t.amount, 0);
+};
   const totalBudgeted = budgets.reduce((s, b) => s + b.limit, 0);
   const totalSpent = budgets.reduce((s, b) => s + catSpend(b.category), 0);
 

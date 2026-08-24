@@ -3,35 +3,63 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
+  sendEmailVerification,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
 import { auth } from "../firebase";
 import logo from "../logo.png";
 import introBg from "../../intropage.png";  
-
+ 
 export default function Auth() {
   const [tab, setTab] = useState("login");
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
-
+ 
   const upd = (k, v) => { setForm(f => ({ ...f, [k]: v })); setError(""); };
-
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
+    setInfo("");
+ 
     try {
       if (tab === "login") {
-        await signInWithEmailAndPassword(auth, form.email, form.password);
+        // await signInWithEmailAndPassword(auth, form.email, form.password);
         // App.jsx onAuthStateChanged will automatically detect login
+        const cred = await signInWithEmailAndPassword(auth, form.email, form.password);
+        if (!cred.user.emailVerified) {
+          await auth.signOut();
+          setError("Your email is not verified. Please check your inbox and click the verification link.");
+          setLoading(false);
+          return;
+        }
       } else {
-        if (!form.name) { setError("Please enter your name."); setLoading(false); return; }
+        // ── SIGNUP ──
+        if (!form.name.trim()) {
+          setError("Please enter your name.");
+          setLoading(false);
+          return;
+        }
+        if (form.password !== form.confirmPassword) {
+          setError("Passwords do not match.");
+          setLoading(false);
+          return;
+        }
         const cred = await createUserWithEmailAndPassword(auth, form.email, form.password);
         // Save display name to Firebase profile
         await updateProfile(cred.user, { displayName: form.name });
+        await sendEmailVerification(cred.user);
+        //Sign them out immediately — they must verify first
+        await auth.signOut();
+ 
+         // Switch to login tab and show success message
+        setTab("login");
+        setForm({ name: "", email: "", password: "", confirmPassword: "" });
+        setInfo(`A verification email has been sent to ${form.email}. Please check your inbox and click the link before logging in.`);
       }
     } catch (err) {
       // Convert Firebase error codes to friendly messages
@@ -49,8 +77,8 @@ export default function Auth() {
       setLoading(false);
     }
   };
-
-
+ 
+ 
   const handleGoogle = async () => {
   setLoading(true);
   setError("");
@@ -69,19 +97,14 @@ export default function Auth() {
     setLoading(false);
   }
 };
-
+ 
   return (
     <div className="auth-root">
       <div className="auth-panel" style={{ backgroundImage: `url(${introBg})` }}>
         <div>
           <div className="auth-panel-logo">
-            {/* <div className="auth-panel-logo-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-              </svg>
-            </div> */}
             <img src={logo} alt="ExpenseXpert" style={{ width: 36, height: 36, borderRadius: 10 }} />
-
+ 
             <div>
               <div className="auth-panel-brand"><strong>ExpenseXpert</strong></div>
               <div className="auth-panel-tagline">Smart money tracking</div>
@@ -100,21 +123,21 @@ export default function Auth() {
           <div><div className="auth-stat-label">Reports</div><div className="auth-stat-value">Visualize trends</div></div>
         </div>
       </div>
-
+ 
       <div className="auth-form-wrap">
         <form className="auth-card" onSubmit={handleSubmit}>
           <div className="auth-title">{tab === "login" ? "Welcome back" : "Get started"}</div>
           <div className="auth-subtitle">
             {tab === "login" ? "Sign in to your account" : "Create a free account today"}
           </div>
-
+ 
           <div className="auth-tabs">
             <button type="button" className={`auth-tab ${tab === "login" ? "active" : ""}`}
               onClick={() => { setTab("login"); setError(""); }}>Login</button>
             <button type="button" className={`auth-tab ${tab === "signup" ? "active" : ""}`}
               onClick={() => { setTab("signup"); setError(""); }}>Sign up</button>
           </div>
-
+ 
           {tab === "signup" && (
             <div className="field">
               <label>Full Name</label>
@@ -129,20 +152,33 @@ export default function Auth() {
             <label>Password</label>
             <input type="password" value={form.password} onChange={e => upd("password", e.target.value)} placeholder="••••••••" />
           </div>
-
+ 
+          {tab === "signup" && (
+            <div className="field">
+              <label>Confirm Password</label>
+              <input type="password" value={form.confirmPassword} onChange={e => upd("confirmPassword", e.target.value)} placeholder="••••••••" />
+            </div>
+          )}
+ 
           {error && (
             <div style={{ color: "var(--red)", fontSize: ".8rem", marginBottom: 14, background: "var(--red-light)", padding: "10px 12px", borderRadius: 8 }}>
               {error}
             </div>
           )}
-
+ 
+          {info && (
+            <div style={{ color: "green", fontSize: ".8rem", marginBottom: 14, background: "#f0fff4", padding: "10px 12px", borderRadius: 8 }}>
+              {info}
+            </div>
+          )}
+ 
           <button className="btn-primary" type="submit" disabled={loading}>
             {loading ? "Please wait…" : tab === "login" ? "Sign in →" : "Create account →"}
           </button>
-
-
+ 
+ 
           <div className="auth-divider">or continue with</div>
-
+ 
 <button
   type="button"
   className="btn-google"

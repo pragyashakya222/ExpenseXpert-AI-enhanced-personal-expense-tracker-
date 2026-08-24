@@ -1,0 +1,13 @@
+# Dependencies
+node_modules
+
+# Environment variables (SECRET) 
+.env
+.env.local
+.env.*
+
+# Build output
+dist
+
+# Misc
+.DS_Store

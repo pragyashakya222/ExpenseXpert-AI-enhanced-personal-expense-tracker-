@@ -9,6 +9,7 @@ const NAV = [
   { id: "dashboard",   label: "Dashboard",    d: ["M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z","M9 22V12h6v10"] },
   { id: "transactions",label: "Transactions", d: ["M8 6h13","M8 12h13","M8 18h13","M3 6h.01","M3 12h.01","M3 18h.01"] },
   { id: "analytics",   label: "Analytics",   d: ["M18 20V10","M12 20V4","M6 20v-6"] },
+  { id: "insights",    label: "Insights",    d: ["M9 18h6","M10 22h4","M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"] },
   { id: "budgets",     label: "Budgets",      d: "M12 2a10 10 0 100 20 10 10 0 000-20zm0 5v7l4 2" },
 ];
 
@@ -24,13 +25,6 @@ export default function Sidebar({ user, page, setPage, onLogout, onProfileOpen }
   return (
     <nav className="sidebar">
       <div className="sidebar-logo">
-        {/* <div className="sidebar-logo-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-          </svg>
-
-        </div> */}
-
         <img src={logo} alt="ExpenseXpert" style={{ width: 36, height: 36, borderRadius: 10 }} />
 
         <div>
@@ -50,7 +44,6 @@ export default function Sidebar({ user, page, setPage, onLogout, onProfileOpen }
       <div className="sidebar-user" onClick={onProfileOpen} style={{ cursor: "pointer" }} >
         <div className="sidebar-avatar">{initials}</div>
         <div>
-          {/* <div className="sidebar-name">{user.displayName || user.email}</div> */}
           <div className="sidebar-name" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100px" }}>
             {user.displayName || user.email}
           </div>
